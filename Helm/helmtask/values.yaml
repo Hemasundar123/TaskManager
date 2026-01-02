@@ -1,0 +1,117 @@
+global:
+  imageRegistry: Mikey699
+  imagePullPolicy: IfNotPresent
+  storageClass: gp3
+
+api-gateway:
+  replicaCount: 2
+  image:
+    repository: task-api
+    tag: v1
+  service:
+    type: ClusterIP
+    port: 8080
+  resources: {}
+  env:
+    SPRING_DATASOURCE_URL: jdbc:mysql://mysql-auth:3306/auth_db
+    SPRING_DATASOURCE_USERNAME: auth_116
+    SPRING_DATASOURCE_PASSWORD: auth_118
+    SPRING_REDIS_HOST: redis-cache
+
+auth-service:
+  replicaCount: 2
+  image:
+    repository: auth-service
+    tag: v1
+  service:
+    type: ClusterIP
+    port: 8081
+
+user-service:
+  replicaCount: 2
+  image:
+    repository: user-service
+    tag: v1
+  service:
+    type: ClusterIP
+    port: 8082
+
+  task-service:
+    replicaCount: 2
+    image:
+      repository: task-service
+      tag: v1
+    service:
+      type: ClusterIP
+      port: 8083
+
+mysql:
+  auth:
+    enabled: true
+    name: mysql-auth
+    image: 
+      repository: mysql
+      tag: "8.0"
+    database: auth_db
+    user: auth_116
+    password: auth_118
+    rootPassword: root_auth_118
+    service:
+      tyep: ClusterIP
+      port: 3306
+  user:
+    enabled: true
+    name: mysql-user
+    image: 
+      repository: mysql
+      tag: "8.0"
+    database: user_db
+    user: user_116
+    password: user_118
+    rootPassword: root_user_118
+    service:
+      type: ClusterIP
+      port: 3306
+  task:
+    enabled: true
+    name: mysql-task
+    image: 
+      repository: mysql
+      tag: "8.0"
+    database: task_db
+    user: task_116
+    password: task_118
+    rootPassword: root_task_118
+    service:
+      type: ClusterIP
+      port: 3306
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+    kubernetes.io/ingress.class: nginx
+    kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: localhost
+      paths: /
+      pathType: Prefix
+      service:
+        port:80
+    - path: /api
+      pathType: Prefix
+      service:
+        port:8080
+
+monitoring:
+  prometheus:
+    enabled: true
+  grafana:
+    enabled: true
+    adminPassword: admin_118
+
+redis:
+  enabled: true
+  architecture: standalone
+  password: redis_password_118

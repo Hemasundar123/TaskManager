@@ -1,0 +1,136 @@
+services:
+
+  mysql-auth:
+    image: mysql:8.0
+    container_name: mysql-auth
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: auth_db
+      MYSQL_USER: auth_116
+      MYSQL_PASSWORD: auth_118
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysql-auth-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  mysql-user:
+    image: mysql:8.0
+    container_name: mysql-user
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: user_db
+      MYSQL_USER: user_116
+      MYSQL_PASSWORD: user_118
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-user-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  mysql-task:
+    image: mysql:8.0
+    container_name: mysql-task
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: task_db
+      MYSQL_USER: task_116
+      MYSQL_PASSWORD: task_118
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql-task-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis-cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 3s
+      retries: 10
+
+
+  auth-service:
+    image: auth-service:v1
+    container_name: auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-auth:3306/auth_db
+      SPRING_DATASOURCE_USERNAME: auth_116
+      SPRING_DATASOURCE_PASSWORD: auth_118
+    depends_on:
+      mysql-auth:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  user-service:
+    image: user-service:v1
+    container_name: user-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-user:3306/user_db
+      SPRING_DATASOURCE_USERNAME: user_116
+      SPRING_DATASOURCE_PASSWORD: user_118
+    depends_on:
+      mysql-user:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  task-service:
+    image: task-service:v1
+    container_name: task-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-task:3306/task_db
+      SPRING_DATASOURCE_USERNAME: task_116
+      SPRING_DATASOURCE_PASSWORD: task_118
+    depends_on:
+      mysql-task:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  api-gateway:
+    image: task-api:v1
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - auth-service
+      - user-service
+      - task-service
+      - redis
+    restart: on-failure
+
+volumes:
+  mysql-auth-data:
+  mysql-user-data:
+  mysql-task-data:
+  redis-data:
