@@ -1,57 +1,45 @@
-appVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.api-gateway.name }}
+  name: {{ .Values.authService.name }}
   labels:
-    app: {{ .Values.api-gateway.name }}
-
+    app: {{ .Values.authService.name }}
 spec:
-    replicas: {{ .Values.api-gateway.replicaCount }}
-    selector:
-      matchLabels:
-        app: {{ .Values.api-gateway.name }}
-    template:
-      metadata:
-        labels:
-          app: {{ .Values.api-gateway.name }}
-      spec:
-        containers:
-          - name: {{ .Values.api-gateway.name }}
-            image: "{{ .Values.api-gateway.image.repository }}:{{ .Values.api-gateway.image.tag }}"
-            imagePullPolicy: IfNotPresent
-            ports:
-              - containerPort: {{ .Values.api-gateway.service.port }}
-            env:
-              - name: MYSQL_ROOT_PASSWORD
-                value: {{ .Values.mysql.rootPassword }}
-              - name: MYSQL_DATABASE
-                value: {{ .Values.mysql.database }}
-              - name: MYSQL_USER
-                value: {{ .Values.mysql.user }}
-              - name: MYSQL_PASSWORD
-                value: {{ .Values.mysql.password }}
-            resources:
-                {{ toYaml .Values.api-gateway.resources | indent 14 }}
-            volumeMounts:
-              - name: mysql-auth-data
-                mountPath: /var/lib/mysql
-
+  replicas: {{ .Values.authService.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.authService.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.authService.name }}
+    spec:
+      containers:
+        - name: {{ .Values.authService.name }}
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.authService.image.repository }}:{{ .Values.authService.image.tag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.authService.service.port }}
+          env:
+            - name: DB_HOST
+              value: "{{ .Values.authService.database.host }}"
+            - name: DB_PORT
+              value: "{{ .Values.authService.database.port }}"
+            - name: DB_NAME
+              value: "{{ .Values.authService.database.name }}"
+            - name: DB_USER
+              value: "{{ .Values.authService.database.user }}"
+            - name: DB_PASSWORD
+              value: "{{ .Values.authService.database.password }}"
 ---
 apiVersion: v1
 kind: Service
-Metadata:
-    name: {{ .Values.api-gateway.name }}
+metadata:
+  name: {{ .Values.authService.name }}
 spec:
-    type: {{ .Values.api-gateway.service.type }}
-    ports:
-      - port: {{ .Values.api-gateway.service.port }}
-        targetPort: {{ .Values.api-gateway.service.port }}
-    selector:
-      app: {{ .Values.api-gateway.name }}
----
-
-
-
-
-
-
+  type: {{ .Values.authService.service.type }}
+  selector:
+    app: {{ .Values.authService.name }}
+  ports:
+    - port: {{ .Values.authService.service.port }}
+      targetPort: {{ .Values.authService.service.port }}

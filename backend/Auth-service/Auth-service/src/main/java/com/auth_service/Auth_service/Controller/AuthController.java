@@ -10,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping
 @RequiredArgsConstructor
 public class AuthController {
 
@@ -24,15 +24,5 @@ public class AuthController {
     @PostMapping("/login")
     public  ResponseEntity login(@RequestBody LoginRequest request){
         return ResponseEntity.ok(authService.login(request));
-    }
-
-    @PostMapping("/validate")
-    public ResponseEntity validateToken(@RequestParam String token){
-        return ResponseEntity.ok(authService.validateToken(token));
-    }
-
-    @PostMapping("/token")
-    public ResponseEntity generateToken(@RequestParam String token){
-        return ResponseEntity.ok(authService.generateToken(token));
     }
 }

@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.taskService.name }}
+  labels:
+    app: {{ .Values.taskService.name }}
+spec:
+  replicas: {{ .Values.taskService.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.taskService.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.taskService.name }}
+    spec:
+      containers:
+        - name: {{ .Values.taskService.name }}
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.taskService.image.repository }}:{{ .Values.taskService.image.tag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.taskService.service.port }}
+          env:
+            - name: DB_HOST
+              value: "{{ .Values.taskService.database.host }}"
+            - name: DB_PORT
+              value: "{{ .Values.taskService.database.port }}"
+            - name: DB_NAME
+              value: "{{ .Values.taskService.database.name }}"
+            - name: DB_USER
+              value: "{{ .Values.taskService.database.user }}"
+            - name: DB_PASSWORD
+              value: "{{ .Values.taskService.database.password }}"
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.taskService.name }}
+spec:
+  type: {{ .Values.taskService.service.type }}
+  selector:
+        app: {{ .Values.taskService.name }}
+  ports:
+      - port: {{ .Values.taskService.service.port }}
+        targetPort: {{ .Values.taskService.service.port }}

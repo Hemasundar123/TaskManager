@@ -6,7 +6,7 @@ spring:
     name: Auth-Service
 
   datasource:
-    url: jdbc:mysql://localhost:3309/auth_db
+    url: jdbc:mysql://mysql-auth:3306/auth_db
     username: auth_116
     password: auth_118
     driver-class-name: com.mysql.cj.jdbc.Driver

@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.userService.name }}
+  labels:
+    app: {{ .Values.userService.name }}
+spec:
+  replicas: {{ .Values.userService.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.userService.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.userService.name }}
+    spec:
+      containers:
+        - name: {{ .Values.userService.name }}
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.userService.image.repository }}:{{ .Values.userService.image.tag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.userService.service.port }}
+          env:
+            - name: DB_HOST
+              value: "{{ .Values.userService.database.host }}"
+            - name: DB_PORT
+              value: "{{ .Values.userService.database.port }}"
+            - name: DB_NAME
+              value: "{{ .Values.userService.database.name }}"
+            - name: DB_USER
+              value: "{{ .Values.userService.database.user }}"
+            - name: DB_PASSWORD
+              value: "{{ .Values.userService.database.password }}"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.userService.name }}
+spec:
+  type: {{ .Values.userService.service.type }}
+  selector:
+     app: {{ .Values.userService.name }}
+  ports:
+    - port: {{ .Values.userService.service.port }}
+      targetPort: {{ .Values.userService.service.port }}

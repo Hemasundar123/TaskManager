@@ -3,22 +3,22 @@ package com.user_service.User_service.Service;
 import com.user_service.User_service.Model.User;
 import com.user_service.User_service.Repository.UserRepository;
 import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
-import org.hibernate.query.Page;
+
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.awt.print.Pageable;
 import java.time.LocalDateTime;
 
 @Service
-@RequiredArgsConstructor
 public class UserService {
 
     @Autowired
     private UserRepository userRepository;
 
-    public  Page getAllUsers(Pageable pageable) {
+    public Page getAllUsers(Pageable pageable) {
         return userRepository.findAll(pageable);
     }
 

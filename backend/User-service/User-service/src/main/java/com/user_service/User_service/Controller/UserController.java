@@ -3,15 +3,17 @@ package com.user_service.User_service.Controller;
 import com.user_service.User_service.Model.User;
 import com.user_service.User_service.Service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.hibernate.query.Page;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.awt.print.Pageable;
+
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping
 @RequiredArgsConstructor
 public class UserController {
 
@@ -33,7 +35,7 @@ public class UserController {
         return ResponseEntity.ok(userService.updateUser(id,user));
     }
 
-    @PostMapping("/user")
+    @PostMapping("/create")
     public ResponseEntity<User> createUser(@RequestBody User user){
         return ResponseEntity.ok(userService.createUser(user));
     }

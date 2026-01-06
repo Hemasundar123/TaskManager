@@ -3,13 +3,11 @@ package com.task_service.Task_service.Service;
 import com.task_service.Task_service.Model.Task;
 import com.task_service.Task_service.Repository.TaskRepository;
 import jakarta.transaction.Transactional;
-import org.hibernate.query.Page;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.awt.print.Pageable;
 import java.time.LocalDateTime;
 
 @Service
@@ -18,17 +16,28 @@ public class TaskService {
     @Autowired
     private TaskRepository taskRepository;
 
-    public  Page getAllTasks(Pageable pageable) {
+    public Page<Task> getAllTasks(Pageable pageable) {
         return taskRepository.findAll(pageable);
     }
 
+    public Page<Task> getTasksByAssignee(Long assigneeId, Pageable pageable) {
+        return taskRepository.findByAssigneeId(assigneeId, pageable);
+    }
+
+    public Page<Task> getTasksByStatus(Task.TaskStatus status, Pageable pageable) {
+        return taskRepository.findByStatus(status, pageable);
+    }
+
     public Task getTaskById(Long id) {
-        return taskRepository.findById(id).orElseThrow(()->new RuntimeException("Task Not Found!..."));
+        return taskRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Task Not Found!..."));
     }
 
     @Transactional
     public Task createTask(Task request) {
+
         Task task = new Task();
+
         task.setTitle(request.getTitle());
         task.setDescription(request.getDescription());
         task.setStatus(request.getStatus() != null ? request.getStatus() : Task.TaskStatus.TODO);
@@ -39,6 +48,7 @@ public class TaskService {
         task.setCategory(request.getCategory());
         task.setTags(request.getTags());
         task.setDueDate(request.getDueDate());
+
         task.setCreatedAt(LocalDateTime.now());
         task.setUpdatedAt(LocalDateTime.now());
 
@@ -47,34 +57,20 @@ public class TaskService {
 
     @Transactional
     public Task updateTask(Long id, Task request) {
+
         Task task = getTaskById(id);
 
-        if (request.getTitle() != null) {
-            task.setTitle(request.getTitle());
-        }
-        if (request.getDescription() != null) {
-            task.setDescription(request.getDescription());
-        }
-        if (request.getStatus() != null) {
-            task.setStatus(request.getStatus());
-        }
-        if (request.getPriority() != null) {
-            task.setPriority(request.getPriority());
-        }
-        if (request.getAssigneeId() != null) {
-            task.setAssigneeId(request.getAssigneeId());
-        }
-        if (request.getCategory() != null) {
-            task.setCategory(request.getCategory());
-        }
-        if (request.getTags() != null) {
-            task.setTags(request.getTags());
-        }
-        if (request.getDueDate() != null) {
-            task.setDueDate(request.getDueDate());
-        }
+        if (request.getTitle() != null) task.setTitle(request.getTitle());
+        if (request.getDescription() != null) task.setDescription(request.getDescription());
+        if (request.getStatus() != null) task.setStatus(request.getStatus());
+        if (request.getPriority() != null) task.setPriority(request.getPriority());
+        if (request.getAssigneeId() != null) task.setAssigneeId(request.getAssigneeId());
+        if (request.getCategory() != null) task.setCategory(request.getCategory());
+        if (request.getTags() != null) task.setTags(request.getTags());
+        if (request.getDueDate() != null) task.setDueDate(request.getDueDate());
 
         task.setUpdatedAt(LocalDateTime.now());
+
         return taskRepository.save(task);
     }
 
@@ -83,13 +79,5 @@ public class TaskService {
             throw new RuntimeException("Task not found with id: " + id);
         }
         taskRepository.deleteById(id);
-    }
-
-    public  Page getTasksByAssignee(Long assigneeId, Pageable pageable) {
-        return taskRepository.findByAssigneeId(assigneeId,pageable);
-    }
-
-    public  Page getTasksByStatus(Task.TaskStatus status, Pageable pageable) {
-        return taskRepository.findByStatus(status, pageable);
     }
 }

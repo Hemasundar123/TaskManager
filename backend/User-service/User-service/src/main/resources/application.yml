@@ -6,9 +6,9 @@ spring:
     name: User-Service
 
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
+    url: jdbc:mysql://mysql-user:3306/user_db
+    username: user_116
+    password: user_118
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -30,6 +30,6 @@ management:
     web:
       exposure:
         include: "*"
-  endpoint:s:
+  endpoint:
     health:
       show-details: always

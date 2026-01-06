@@ -4,8 +4,21 @@ server:
 spring:
   application:
     name: api-gateway
+
   cloud:
     gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+
       routes:
         - id: auth-service
           uri: http://auth-service:8081
@@ -28,26 +41,17 @@ spring:
           filters:
             - StripPrefix=1
 
-    default-filters:
-      - name: RequestRateLimiter
-        args:
-          redis-rate-limiter.replenishRate: 10
-          redis-rate-limiter.burstCapacity: 20
-
-  redis:
-    host: redis
-    port: 6379
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,loggers,prometheus
-  metrics:
-    export:
-      prometheus:
-        enabled: true
+        include: health,info,metrics,gateway
 
 logging:
   level:
     org.springframework.cloud.gateway: DEBUG
+    org.springframework.web: DEBUG
+    reactor.netty: DEBUG

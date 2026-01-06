@@ -7,11 +7,4 @@ appVersion: "1.0.0"
 maintainers:
   - name: Mikey
     email: hemadhanu333@gmail.com
-dependencies:
-  - name: mysql
-    version: "8.0.*"
-    repository: "https://charts.bitnami.com/bitnami"
-    condition: mysql.enabled
-  - name: redis
-    version: "7.*"
-    repository: "https://charts.bitnami.com/bitnami"
+

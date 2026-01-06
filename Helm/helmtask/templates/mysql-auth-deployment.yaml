@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.mysqlAuth.name }}
+  labels:
+    app: {{ .Values.mysqlAuth.name }}
+spec:
+  replicas: {{ .Values.mysqlAuth.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.mysqlAuth.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.mysqlAuth.name }}
+    spec:
+      containers:
+       - name: {{ .Values.mysqlAuth.name }}
+         image: "{{ .Values.mysqlAuth.image.repository }}:{{ .Values.mysqlAuth.image.tag }}"
+         imagePullPolicy: {{ .Values.imagePullPolicy }}
+         ports:
+           - containerPort: 3306
+         env:
+            - name: MYSQL_DATABASE
+              value: "{{ .Values.mysqlAuth.database }}"
+            - name: MYSQL_USER
+              value: "{{ .Values.mysqlAuth.user }}"
+            - name: MYSQL_PASSWORD
+              value: "{{ .Values.mysqlAuth.password }}"
+            - name: MYSQL_ROOT_PASSWORD
+              value: "{{ .Values.mysqlAuth.rootPassword }}"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.mysqlAuth.name }}
+spec:
+  type: {{ .Values.mysqlAuth.service.type }}
+  selector:
+        app: {{ .Values.mysqlAuth.name }}
+  ports:
+      - port: {{ .Values.mysqlAuth.service.port }}
+        targetPort: {{ .Values.mysqlAuth.service.port }}

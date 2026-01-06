@@ -12,10 +12,13 @@ services:
       - "3309:3306"
     volumes:
       - mysql-auth-data:/var/lib/mysql
+    networks:
+      - app-network
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 20s
       retries: 10
+    restart: on-failure
 
   mysql-user:
     image: mysql:8.0
@@ -29,10 +32,13 @@ services:
       - "3307:3306"
     volumes:
       - mysql-user-data:/var/lib/mysql
+    networks:
+      - app-network
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 20s
       retries: 10
+    restart: on-failure
 
   mysql-task:
     image: mysql:8.0
@@ -46,23 +52,13 @@ services:
       - "3308:3306"
     volumes:
       - mysql-task-data:/var/lib/mysql
+    networks:
+      - app-network
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 20s
       retries: 10
-
-  redis:
-    image: redis:7-alpine
-    container_name: redis-cache
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis-data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      timeout: 3s
-      retries: 10
-
+    restart: on-failure
 
   auth-service:
     image: auth-service:v1
@@ -74,10 +70,10 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql-auth:3306/auth_db
       SPRING_DATASOURCE_USERNAME: auth_116
       SPRING_DATASOURCE_PASSWORD: auth_118
+    networks:
+      - app-network
     depends_on:
       mysql-auth:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     restart: on-failure
 
@@ -91,10 +87,10 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql-user:3306/user_db
       SPRING_DATASOURCE_USERNAME: user_116
       SPRING_DATASOURCE_PASSWORD: user_118
+    networks:
+      - app-network
     depends_on:
       mysql-user:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     restart: on-failure
 
@@ -107,30 +103,32 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql-task:3306/task_db
       SPRING_DATASOURCE_USERNAME: task_116
-      SPRING_DATASOURCE_PASSWORD: task_118
+      MYSQL_DATASOURCE_PASSWORD: task_118
+    networks:
+      - app-network
     depends_on:
       mysql-task:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     restart: on-failure
 
   api-gateway:
-    image: task-api:v1
+    image: api-gateway:v1
     container_name: api-gateway
     ports:
       - "8080:8080"
-    environment:
-      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - app-network
     depends_on:
       - auth-service
       - user-service
       - task-service
-      - redis
     restart: on-failure
+
+networks:
+  app-network:
+    driver: bridge
 
 volumes:
   mysql-auth-data:
   mysql-user-data:
   mysql-task-data:
-  redis-data:
